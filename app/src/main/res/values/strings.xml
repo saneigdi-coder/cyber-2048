@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">CYBER 2048</string>
+    <string name="title_cyber_2048">CYBER 2048</string>
+    <string name="subtitle_neural_grid">NEURAL GRID // 4×4</string>
+    <string name="label_score">SCORE</string>
+    <string name="label_best">BEST</string>
+    <string name="badge_new_record">NEW RECORD</string>
+    <string name="action_undo">UNDO</string>
+    <string name="action_new_game">NEW GAME</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_continue">CONTINUE</string>
+    <string name="action_restart">RESTART</string>
+    <string name="action_cancel">CANCEL</string>
+    <string name="action_confirm_reset">RESET GRID</string>
+    <string name="action_close">DONE</string>
+    <string name="footer_hint">SWIPE TO MERGE IDENTICAL NODES</string>
+    <string name="footer_version">CYBER 2048 · v1.0</string>
+
+    <string name="win_badge">TARGET REACHED</string>
+    <string name="win_title">2048 CORE</string>
+    <string name="win_subtitle">You synthesized the 2048 node. Continue pushing higher or start a fresh matrix.</string>
+
+    <string name="game_over_badge">SYSTEM LOCKED</string>
+    <string name="game_over_title">NO MOVES LEFT</string>
+    <string name="game_over_subtitle">Grid capacity reached. Undo your last move or initialize a new run.</string>
+
+    <string name="dialog_restart_title">INITIALIZE NEW GRID?</string>
+    <string name="dialog_restart_message">Your current run and score will be cleared. Your best score remains saved.</string>
+
+    <string name="settings_title">SYSTEM SETTINGS</string>
+    <string name="settings_sound_title">Synth Audio FX</string>
+    <string name="settings_sound_desc">Cyber chimes for slides, merges, and milestones</string>
+    <string name="settings_vibration_title">Haptic Feedback</string>
+    <string name="settings_vibration_desc">Tactile pulses on tile merges and actions</string>
+    <string name="settings_animation_title">Motion Speed</string>
+    <string name="settings_rules_title">PROTOCOL</string>
+    <string name="settings_rules_desc">Swipe up, down, left, or right to slide all nodes. Matching nodes merge into double their value. Reach 2048 to breach the core.</string>
+
+    <string name="cd_settings_button">Open settings</string>
+    <string name="cd_undo_button">Undo last move</string>
+    <string name="cd_new_game_button">Start new game</string>
+    <string name="cd_game_board">Cyber 2048 4 by 4 puzzle board</string>
+</resources>

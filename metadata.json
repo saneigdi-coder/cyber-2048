@@ -1,0 +1,6 @@
+{
+  "name": "CYBER 2048",
+  "description": "A premium, ultra-smooth cyberpunk 2048 mobile puzzle game with fluid animations, synthesized audio, and haptic feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
