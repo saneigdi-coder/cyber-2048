@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
                 Cyber2048Screen(
                     uiState = uiState,
                     onSwipe = viewModel::onSwipe,
-                    onUndo = viewModel::undo,
+                    onUndo = { viewModel.undo(this@MainActivity) },
                     onRequestNewGame = viewModel::requestNewGame,
                     onConfirmNewGame = viewModel::confirmNewGame,
                     onDismissRestartConfirmation = viewModel::dismissRestartConfirmation,
