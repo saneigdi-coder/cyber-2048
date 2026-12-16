@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
                     uiState = uiState,
                     onSwipe = viewModel::onSwipe,
                     onUndo = { viewModel.undo(this@MainActivity) },
+                    onDismissUndoAdError = viewModel::dismissUndoAdError,
                     onRequestNewGame = viewModel::requestNewGame,
                     onConfirmNewGame = viewModel::confirmNewGame,
                     onDismissRestartConfirmation = viewModel::dismissRestartConfirmation,
