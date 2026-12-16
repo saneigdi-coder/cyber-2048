@@ -1,48 +1,89 @@
 package com.example.ads
 
+import android.app.Activity
+import ir.tapsell.mediation.Tapsell
+import ir.tapsell.mediation.ad.AdStateListener
+import ir.tapsell.mediation.ad.request.RequestResultListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Independent abstraction layer for rewarded ad orchestration.
- * Future ad SDK integrations (such as Tapsell) should implement this interface
- * and drive [adState] through the Idle -> Loading -> Showing -> Rewarded / Failed lifecycle.
- */
 interface RewardedAdManager {
     val adState: StateFlow<RewardedAdState>
 
-    /**
-     * Initiates a request to load and display a rewarded ad.
-     * Implementations must ignore duplicate calls while [adState] is Loading or Showing.
-     */
-    fun requestRewardedAd()
+    /** Requests and displays a rewarded ad for the supplied foreground activity. */
+    fun requestRewardedAd(activity: Activity)
 
-    /**
-     * Resets terminal states ([RewardedAdState.Rewarded] or [RewardedAdState.Failed])
-     * back to [RewardedAdState.Idle] once the consumer has handled the outcome.
-     */
+    /** Resets a terminal state after the consumer has handled the result. */
     fun resetState()
 }
 
 /**
- * Default placeholder implementation used until an ad SDK is attached to the project.
- * Never grants unverified rewards; transitions safely to [RewardedAdState.Failed].
+ * Tapsell Mediation implementation.
+ *
+ * The game reward is emitted only from Tapsell's onRewarded callback.
+ * Closing or failing to show an ad never grants an undo.
  */
-class DefaultRewardedAdManager : RewardedAdManager {
+class TapsellRewardedAdManager(
+    private val zoneId: String = REWARDED_ZONE_ID,
+) : RewardedAdManager {
 
     private val _adState = MutableStateFlow<RewardedAdState>(RewardedAdState.Idle)
     override val adState: StateFlow<RewardedAdState> = _adState.asStateFlow()
 
-    override fun requestRewardedAd() {
+    override fun requestRewardedAd(activity: Activity) {
         if (_adState.value.isBusy) return
+        if (activity.isFinishing || activity.isDestroyed) {
+            _adState.value = RewardedAdState.Failed("The game activity is not available.")
+            return
+        }
+
         _adState.value = RewardedAdState.Loading
-        _adState.value = RewardedAdState.Failed(reason = "Rewarded ad provider is not connected.")
+        Tapsell.requestRewardedAd(zoneId, object : RequestResultListener {
+            override fun onFailure(message: String) {
+                _adState.value = RewardedAdState.Failed(message)
+            }
+
+            override fun onSuccess(adId: String) {
+                if (_adState.value !is RewardedAdState.Loading) return
+                if (activity.isFinishing || activity.isDestroyed) {
+                    _adState.value = RewardedAdState.Failed("The game activity is no longer available.")
+                    return
+                }
+
+                _adState.value = RewardedAdState.Showing
+                Tapsell.showRewardedAd(adId, activity, object : AdStateListener.Rewarded {
+                    override fun onAdClicked() = Unit
+
+                    override fun onAdClosed(completionState: ir.tapsell.mediation.ad.show.AdShowCompletionState) {
+                        if (_adState.value is RewardedAdState.Showing) {
+                            _adState.value = RewardedAdState.Failed(
+                                "The ad was closed before the reward was confirmed."
+                            )
+                        }
+                    }
+
+                    override fun onAdFailed(message: String) {
+                        _adState.value = RewardedAdState.Failed(message)
+                    }
+
+                    override fun onAdImpression() = Unit
+
+                    override fun onRewarded() {
+                        _adState.value = RewardedAdState.Rewarded
+                    }
+                })
+            }
+        })
     }
 
     override fun resetState() {
         if (_adState.value is RewardedAdState.Rewarded || _adState.value is RewardedAdState.Failed) {
             _adState.value = RewardedAdState.Idle
         }
+    }
+
+    private companion object {
+        const val REWARDED_ZONE_ID = "6b22469c9b608d3f55c29236"
     }
 }
