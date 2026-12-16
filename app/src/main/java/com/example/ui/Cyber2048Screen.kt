@@ -59,7 +59,8 @@ fun Cyber2048Screen(
         !uiState.isGameOver &&
         !uiState.showWinOverlay &&
         !uiState.showSettings &&
-        !uiState.showRestartConfirmation
+        !uiState.showRestartConfirmation &&
+        !uiState.undoAdState.isBusy
 
     Box(
         modifier = modifier
@@ -122,7 +123,7 @@ fun Cyber2048Screen(
                         )
                         Column {
                             CyberControlsRow(
-                                canUndo = uiState.canUndo,
+                                canUndo = uiState.isUndoEnabled,
                                 onUndo = onUndo,
                                 onNewGame = onRequestNewGame,
                             )
@@ -147,6 +148,7 @@ fun Cyber2048Screen(
                                 showWin = uiState.showWinOverlay,
                                 showGameOver = uiState.isGameOver && !uiState.showWinOverlay,
                                 canUndo = uiState.canUndo,
+                                isUndoEnabled = uiState.isUndoEnabled,
                                 score = uiState.score,
                                 onContinuePlaying = onContinueAfterWin,
                                 onUndo = onUndo,
@@ -197,6 +199,7 @@ fun Cyber2048Screen(
                                 showWin = uiState.showWinOverlay,
                                 showGameOver = uiState.isGameOver && !uiState.showWinOverlay,
                                 canUndo = uiState.canUndo,
+                                isUndoEnabled = uiState.isUndoEnabled,
                                 score = uiState.score,
                                 onContinuePlaying = onContinueAfterWin,
                                 onUndo = onUndo,
@@ -210,7 +213,7 @@ fun Cyber2048Screen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         CyberControlsRow(
-                            canUndo = uiState.canUndo,
+                            canUndo = uiState.isUndoEnabled,
                             onUndo = onUndo,
                             onNewGame = onRequestNewGame,
                         )

@@ -85,6 +85,7 @@ fun BoardStateOverlay(
     showWin: Boolean,
     showGameOver: Boolean,
     canUndo: Boolean,
+    isUndoEnabled: Boolean = canUndo,
     score: Int,
     onContinuePlaying: () -> Unit,
     onUndo: () -> Unit,
@@ -190,11 +191,17 @@ fun BoardStateOverlay(
                     } else if (canUndo) {
                         OutlinedButton(
                             onClick = onUndo,
+                            enabled = isUndoEnabled,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.7f)),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isUndoEnabled) NeonCyan.copy(alpha = 0.7f) else CyberBorderMuted.copy(alpha = 0.5f),
+                            ),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = CyberSurface,
                                 contentColor = NeonCyan,
+                                disabledContainerColor = CyberSurface.copy(alpha = 0.55f),
+                                disabledContentColor = TextMuted.copy(alpha = 0.5f),
                             ),
                             modifier = Modifier
                                 .weight(1f)

@@ -3,6 +3,9 @@ package com.example.game
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ads.DefaultRewardedAdManager
+import com.example.ads.RewardedAdManager
+import com.example.ads.RewardedAdState
 import com.example.data.GamePreferencesRepository
 import com.example.data.PersistedGameSession
 import com.example.feedback.CyberFeedbackManager
@@ -19,6 +22,7 @@ class Cyber2048ViewModel(
     application: Application,
     private val repository: GamePreferencesRepository,
     private val feedback: FeedbackController,
+    private val rewardedAdManager: RewardedAdManager,
     private val random: Random = Random.Default,
 ) : AndroidViewModel(application) {
 
@@ -26,6 +30,7 @@ class Cyber2048ViewModel(
         application = application,
         repository = GamePreferencesRepository(application),
         feedback = CyberFeedbackManager(application),
+        rewardedAdManager = DefaultRewardedAdManager(),
     )
 
     private val idCounter = AtomicLong(1L)
@@ -78,12 +83,35 @@ class Cyber2048ViewModel(
                 persistCurrentState()
             }
         }
+
+        viewModelScope.launch {
+            rewardedAdManager.adState.collect { adState ->
+                _uiState.update { it.copy(undoAdState = adState) }
+                when (adState) {
+                    RewardedAdState.Rewarded -> {
+                        performUndoInternal()
+                        rewardedAdManager.resetState()
+                    }
+                    is RewardedAdState.Failed -> {
+                        rewardedAdManager.resetState()
+                    }
+                    RewardedAdState.Idle,
+                    RewardedAdState.Loading,
+                    RewardedAdState.Showing -> Unit
+                }
+            }
+        }
     }
 
     fun onSwipe(direction: Direction) {
         val current = _uiState.value
         if (!current.isLoaded) return
-        if (current.isGameOver || current.showWinOverlay || current.showSettings || current.showRestartConfirmation) {
+        if (current.isGameOver ||
+            current.showWinOverlay ||
+            current.showSettings ||
+            current.showRestartConfirmation ||
+            current.undoAdState.isBusy
+        ) {
             return
         }
 
@@ -148,13 +176,19 @@ class Cyber2048ViewModel(
 
     fun undo() {
         val current = _uiState.value
+        if (!current.isLoaded || undoStack.isEmpty() || current.undoAdState.isBusy) return
+
+        feedback.onButtonClick(current.settings.soundEnabled, current.settings.vibrationEnabled)
+        rewardedAdManager.requestRewardedAd()
+    }
+
+    private fun performUndoInternal() {
+        val current = _uiState.value
         if (!current.isLoaded || undoStack.isEmpty()) return
 
         val previous = undoStack.removeLast()
         val restoredBoard = Cyber2048Engine.fromSnapshot(previous, ::nextId)
         val isGameOver = !Cyber2048Engine.hasAvailableMoves(restoredBoard)
-
-        feedback.onButtonClick(current.settings.soundEnabled, current.settings.vibrationEnabled)
 
         _uiState.update { state ->
             state.copy(
@@ -173,7 +207,7 @@ class Cyber2048ViewModel(
 
     fun requestNewGame() {
         val current = _uiState.value
-        if (!current.isLoaded) return
+        if (!current.isLoaded || current.undoAdState.isBusy) return
         feedback.onButtonClick(current.settings.soundEnabled, current.settings.vibrationEnabled)
 
         val isFreshGame = current.score == 0 && !current.canUndo && !current.isGameOver && !current.hasWon

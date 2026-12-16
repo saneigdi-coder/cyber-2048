@@ -1,5 +1,7 @@
 package com.example.game
 
+import com.example.ads.RewardedAdState
+
 enum class Direction {
     UP,
     DOWN,
@@ -92,7 +94,11 @@ data class GameUiState(
     val isNewBestScore: Boolean = false,
     val settings: GameSettings = GameSettings(),
     val isLoaded: Boolean = false,
+    val undoAdState: RewardedAdState = RewardedAdState.Idle,
 ) {
     val showWinOverlay: Boolean
         get() = hasWon && !keepPlayingAfterWin
+
+    val isUndoEnabled: Boolean
+        get() = canUndo && !undoAdState.isBusy
 }
