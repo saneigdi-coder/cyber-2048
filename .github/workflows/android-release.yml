@@ -39,6 +39,15 @@ jobs:
             | tr -d '\r\n ' \
             | base64 --decode > "$KEYSTORE_PATH"
 
+      - name: Validate Tapsell app key
+        env:
+          TAPSELL_APP_KEY: ${{ secrets.TAPSELL_APP_KEY }}
+        run: |
+          if [ -z "$TAPSELL_APP_KEY" ]; then
+            echo "::error::TAPSELL_APP_KEY secret is missing or empty"
+            exit 1
+          fi
+
       - name: Build signed release APK
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/cyber2048-upload.jks
