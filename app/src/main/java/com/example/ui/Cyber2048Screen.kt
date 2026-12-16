@@ -28,6 +28,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.example.ads.RewardedAdState
 import com.example.game.AnimationSpeed
 import com.example.game.Direction
 import com.example.game.GameUiState
@@ -37,6 +41,7 @@ fun Cyber2048Screen(
     uiState: GameUiState,
     onSwipe: (Direction) -> Unit,
     onUndo: () -> Unit,
+    onDismissUndoAdError: () -> Unit,
     onRequestNewGame: () -> Unit,
     onConfirmNewGame: () -> Unit,
     onDismissRestartConfirmation: () -> Unit,
@@ -222,6 +227,24 @@ fun Cyber2048Screen(
                     }
                 }
             }
+        }
+
+        (uiState.undoAdState as? RewardedAdState.Failed)?.let { failure ->
+            AlertDialog(
+                onDismissRequest = onDismissUndoAdError,
+                title = { Text("تبلیغ قابل نمایش نیست") },
+                text = {
+                    Text(
+                        failure.reason?.takeIf { it.isNotBlank() }
+                            ?: "در دریافت یا نمایش تبلیغ مشکلی پیش آمد. لطفاً اتصال اینترنت و تنظیمات تبلیغ را بررسی کنید."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = onDismissUndoAdError) {
+                        Text("متوجه شدم")
+                    }
+                },
+            )
         }
 
         if (uiState.showRestartConfirmation) {
