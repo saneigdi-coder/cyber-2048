@@ -44,6 +44,7 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/cyber2048-upload.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TAPSELL_APP_KEY: ${{ secrets.TAPSELL_APP_KEY }}
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleRelease
