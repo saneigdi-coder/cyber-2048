@@ -94,7 +94,7 @@ class Cyber2048ViewModel(
                         rewardedAdManager.resetState()
                     }
                     is RewardedAdState.Failed -> {
-                        rewardedAdManager.resetState()
+                        // Keep the failure visible until the user dismisses the diagnostic dialog.
                     }
                     RewardedAdState.Idle,
                     RewardedAdState.Loading,
@@ -181,6 +181,12 @@ class Cyber2048ViewModel(
 
         feedback.onButtonClick(current.settings.soundEnabled, current.settings.vibrationEnabled)
         rewardedAdManager.requestRewardedAd(activity)
+    }
+
+    fun dismissUndoAdError() {
+        if (_uiState.value.undoAdState is RewardedAdState.Failed) {
+            rewardedAdManager.resetState()
+        }
     }
 
     private fun performUndoInternal() {
