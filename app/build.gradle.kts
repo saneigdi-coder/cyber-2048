@@ -20,6 +20,13 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Keep the Tapsell secret out of source control. Set TAPSELL_APP_KEY in the
+    // GitHub Actions environment (or as a local Gradle environment variable).
+    val tapsellAppKey = providers.gradleProperty("TAPSELL_APP_KEY")
+      .orElse(providers.environmentVariable("TAPSELL_APP_KEY"))
+      .getOrElse("")
+    manifestPlaceholders["TapsellMediationAppKey"] = tapsellAppKey
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -121,6 +128,8 @@ dependencies {
   // implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.tapsell.mediation)
+  implementation(libs.tapsell.mediation.legacy)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
