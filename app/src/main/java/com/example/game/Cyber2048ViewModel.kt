@@ -1,9 +1,10 @@
 package com.example.game
 
+import android.app.Activity
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.ads.DefaultRewardedAdManager
+import com.example.ads.TapsellRewardedAdManager
 import com.example.ads.RewardedAdManager
 import com.example.ads.RewardedAdState
 import com.example.data.GamePreferencesRepository
@@ -30,7 +31,7 @@ class Cyber2048ViewModel(
         application = application,
         repository = GamePreferencesRepository(application),
         feedback = CyberFeedbackManager(application),
-        rewardedAdManager = DefaultRewardedAdManager(),
+        rewardedAdManager = TapsellRewardedAdManager(),
     )
 
     private val idCounter = AtomicLong(1L)
@@ -174,12 +175,12 @@ class Cyber2048ViewModel(
         persistCurrentState()
     }
 
-    fun undo() {
+    fun undo(activity: Activity) {
         val current = _uiState.value
         if (!current.isLoaded || undoStack.isEmpty() || current.undoAdState.isBusy) return
 
         feedback.onButtonClick(current.settings.soundEnabled, current.settings.vibrationEnabled)
-        rewardedAdManager.requestRewardedAd()
+        rewardedAdManager.requestRewardedAd(activity)
     }
 
     private fun performUndoInternal() {
